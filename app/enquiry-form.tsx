@@ -33,7 +33,6 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState("");
-  const [saved, setSaved] = useState(false);
   const submitting = useRef(false);
   const attempt = useRef<{ id: string; content: string } | null>(null);
 
@@ -67,9 +66,7 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
     });
     const result: { code?: string; fields?: Field[] } = await response.json();
     if (response.ok && result.code === "saved") {
-      setSaved(true);
-      form.reset();
-      attempt.current = null;
+      return true;
     } else if (response.status === 400 && result.fields?.length) {
       const nextErrors: Errors = {};
       for (const field of result.fields) {
@@ -83,11 +80,12 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
     } else {
       throw new Error("Save not confirmed");
     }
+    return false;
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current || saved) return;
+    if (submitting.current) return;
     const form = event.currentTarget;
     const nextErrors = validate(form);
     showFieldErrors(form, nextErrors);
@@ -97,14 +95,12 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
     submitting.current = true;
     setPending(true);
     try {
-      if (live) {
-        await saveEnquiry(form);
-      } else {
-        const result = await submitDemoEnquiry();
-        if (!result.accepted) throw new Error("Demo submission failed");
+      const confirmed = live ? await saveEnquiry(form) : (await submitDemoEnquiry()).accepted;
+      if (confirmed) {
         window.location.replace(confirmationPath);
         return;
       }
+      if (!live) throw new Error("Demo submission failed");
     } catch {
       setFailure(live ? "We couldn’t confirm that your enquiry was saved. Please try again." : "The demo could not continue. Please try again.");
     }
@@ -126,7 +122,7 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
   }
 
   return (
-    <form id={id} className="enquiry" method="post" noValidate onSubmit={handleSubmit} onInput={saved ? () => setSaved(false) : undefined} aria-busy={pending} aria-labelledby={`${id}-title`}>
+    <form id={id} className="enquiry" method="post" noValidate onSubmit={handleSubmit} aria-busy={pending} aria-labelledby={`${id}-title`}>
       <Heading id={`${id}-title`}>{title}</Heading>
       <p className="form-intro">Share your contact details to enquire about an appointment.</p>
       <div className="form-fields">
@@ -169,11 +165,10 @@ export function EnquiryForm({ id, title, confirmationPath, live = false, trackin
         </div>
         {error("consent")}
       </div>
-      <button type="submit" className="button" disabled={!hydrated || pending || saved} aria-describedby={live && !saved ? undefined : `${id}-demo`}>
+      <button type="submit" className="button" disabled={!hydrated || pending} aria-describedby={live ? undefined : `${id}-demo`}>
         {pending ? (live ? "Saving enquiry…" : "Opening demo confirmation…") : title} <Icon name="arrow" />
       </button>
-      {live ? <p id={`${id}-demo`} className="form-note" role="status">{saved ? "Your enquiry has been saved." : null}</p>
-        : <p id={`${id}-demo`} className="form-note">Demo only. Your details are never sent or stored.</p>}
+      {!live && <p id={`${id}-demo`} className="form-note">Demo only. Your details are never sent or stored.</p>}
       {failure && <p role="alert" className="field-error">{failure}</p>}
       <noscript><p className="form-note">{live ? "Enable JavaScript to submit this form." : "Enable JavaScript to try the demo form."}</p></noscript>
     </form>
