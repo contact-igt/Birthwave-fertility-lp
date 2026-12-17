@@ -4,10 +4,9 @@ import { type FormEvent, useRef, useState, useSyncExternalStore } from "react";
 import { submitDemoEnquiry } from "./demo-submission";
 import { Icon } from "./icons";
 import { privacy } from "./links";
+import { callbackTimes, fieldMessages, interests, normalizePhone, utmFields, type LeadField } from "./lead-fields";
 
-const interests = ["Preconception care", "Fertility consultation", "Difficulty conceiving", "IUI or IVF", "Egg freezing or fertility preservation", "Not sure yet"];
-const callbackTimes = ["Morning", "Afternoon", "Evening"];
-type Field = "name" | "phone" | "email" | "consent";
+type Field = LeadField;
 type Errors = Partial<Record<Field, string>>;
 
 function validate(form: HTMLFormElement): Errors {
@@ -15,53 +14,102 @@ function validate(form: HTMLFormElement): Errors {
   const phone = form.elements.namedItem("phone") as HTMLInputElement;
   const email = form.elements.namedItem("email") as HTMLInputElement;
   const consent = form.elements.namedItem("consent") as HTMLInputElement;
-  const phoneValue = phone.value.trim();
-  const international = phoneValue.replace(/[ ().-]/g, "");
   const errors: Errors = {};
 
-  if (!name.value.trim()) errors.name = "Enter your full name.";
-  if (!/^\+[1-9]\d{7,14}$/.test(international) || (international.startsWith("+91") && !/^\+91[1-9]\d{9}$/.test(international))) {
-    errors.phone = "Enter a valid phone number with country code, such as +91.";
-  }
-  if (email.validity.typeMismatch) errors.email = "Enter a valid email address.";
-  if (!consent.checked) errors.consent = "Check the box to continue.";
+  if (!name.value.trim()) errors.name = fieldMessages.name;
+  if (!normalizePhone(phone.value)) errors.phone = fieldMessages.phone;
+  if (email.validity.typeMismatch) errors.email = fieldMessages.email;
+  if (!consent.checked) errors.consent = fieldMessages.consent;
   return errors;
 }
 
 const subscribe = () => () => {};
 
-export function EnquiryForm({ id, title, confirmationPath }: { id: string; title: string; confirmationPath: string }) {
+export function EnquiryForm({ id, title, confirmationPath, live = false, tracking = false }: {
+  id: "hero-form" | "booking-form"; title: string; confirmationPath: string; live?: boolean; tracking?: boolean;
+}) {
   const Heading = id === "hero-form" ? "h2" : "h3";
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
   const [errors, setErrors] = useState<Errors>({});
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState("");
+  const [saved, setSaved] = useState(false);
   const submitting = useRef(false);
+  const attempt = useRef<{ id: string; content: string } | null>(null);
+
+  function showFieldErrors(form: HTMLFormElement, nextErrors: Errors) {
+    setErrors(nextErrors);
+    const first = Object.keys(nextErrors)[0];
+    if (first) requestAnimationFrame(() => (form.elements.namedItem(first) as HTMLElement)?.focus());
+  }
+
+  async function saveEnquiry(form: HTMLFormElement) {
+    const values = new FormData(form);
+    const query = new URLSearchParams(window.location.search);
+    const utm = tracking
+      ? Object.fromEntries(utmFields.flatMap(key => {
+        const value = query.get(key);
+        return value && /^[a-z0-9_.~-]{1,80}$/i.test(value) ? [[key, value]] : [];
+      }))
+      : {};
+    const content = {
+      name: values.get("name"), phone: values.get("phone"), email: values.get("email"),
+      interest: values.get("interest"), callback: values.get("callback"),
+      consent: values.has("consent"), location: id === "hero-form" ? "Hero Form" : "Bottom Form", utm,
+    };
+    const serialized = JSON.stringify(content);
+    if (attempt.current?.content !== serialized) attempt.current = { id: crypto.randomUUID(), content: serialized };
+    const response = await fetch("/api/fertility-enquiries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({ ...content, id: attempt.current.id }),
+    });
+    const result: { code?: string; fields?: Field[] } = await response.json();
+    if (response.ok && result.code === "saved") {
+      setSaved(true);
+      form.reset();
+      attempt.current = null;
+    } else if (response.status === 400 && result.fields?.length) {
+      const nextErrors: Errors = {};
+      for (const field of result.fields) {
+        if (Object.hasOwn(fieldMessages, field)) nextErrors[field] = fieldMessages[field];
+      }
+      showFieldErrors(form, nextErrors);
+    } else if (response.status === 429) {
+      setFailure("There are too many requests right now. Please try again later.");
+    } else if (response.status === 409) {
+      setFailure("Please wait a few minutes before trying this enquiry again.");
+    } else {
+      throw new Error("Save not confirmed");
+    }
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (submitting.current) return;
+    if (submitting.current || saved) return;
     const form = event.currentTarget;
     const nextErrors = validate(form);
-    setErrors(nextErrors);
+    showFieldErrors(form, nextErrors);
     setFailure("");
-    const invalid = Object.keys(nextErrors)[0];
-    if (invalid) {
-      requestAnimationFrame(() => (form.elements.namedItem(invalid) as HTMLElement)?.focus());
-      return;
-    }
+    if (Object.keys(nextErrors).length) return;
 
     submitting.current = true;
     setPending(true);
     try {
-      const result = await submitDemoEnquiry();
-      if (!result.accepted) throw new Error("Demo submission failed");
-      window.location.replace(confirmationPath);
+      if (live) {
+        await saveEnquiry(form);
+      } else {
+        const result = await submitDemoEnquiry();
+        if (!result.accepted) throw new Error("Demo submission failed");
+        window.location.replace(confirmationPath);
+        return;
+      }
     } catch {
-      setFailure("The demo could not continue. Please try again.");
-      submitting.current = false;
-      setPending(false);
+      setFailure(live ? "We couldn’t confirm that your enquiry was saved. Please try again." : "The demo could not continue. Please try again.");
     }
+    submitting.current = false;
+    setPending(false);
   }
 
   function fieldProps(field: Field) {
@@ -78,7 +126,7 @@ export function EnquiryForm({ id, title, confirmationPath }: { id: string; title
   }
 
   return (
-    <form id={id} className="enquiry" noValidate onSubmit={handleSubmit} aria-busy={pending} aria-labelledby={`${id}-title`}>
+    <form id={id} className="enquiry" method="post" noValidate onSubmit={handleSubmit} onInput={saved ? () => setSaved(false) : undefined} aria-busy={pending} aria-labelledby={`${id}-title`}>
       <Heading id={`${id}-title`}>{title}</Heading>
       <p className="form-intro">Share your contact details to enquire about an appointment.</p>
       <div className="form-fields">
@@ -121,12 +169,13 @@ export function EnquiryForm({ id, title, confirmationPath }: { id: string; title
         </div>
         {error("consent")}
       </div>
-      <button type="submit" className="button" disabled={!hydrated || pending} aria-describedby={`${id}-demo`}>
-        {pending ? "Opening demo confirmation…" : title} <Icon name="arrow" />
+      <button type="submit" className="button" disabled={!hydrated || pending || saved} aria-describedby={live && !saved ? undefined : `${id}-demo`}>
+        {pending ? (live ? "Saving enquiry…" : "Opening demo confirmation…") : title} <Icon name="arrow" />
       </button>
-      <p id={`${id}-demo`} className="form-note">Demo only. Your details are never sent or stored.</p>
+      {live ? <p id={`${id}-demo`} className="form-note" role="status">{saved ? "Your enquiry has been saved." : null}</p>
+        : <p id={`${id}-demo`} className="form-note">Demo only. Your details are never sent or stored.</p>}
       {failure && <p role="alert" className="field-error">{failure}</p>}
-      <noscript><p className="form-note">Enable JavaScript to try the demo form.</p></noscript>
+      <noscript><p className="form-note">{live ? "Enable JavaScript to submit this form." : "Enable JavaScript to try the demo form."}</p></noscript>
     </form>
   );
 }

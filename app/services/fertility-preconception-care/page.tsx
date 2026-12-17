@@ -42,6 +42,8 @@ function Photo({ name, alt, className = "", sizes, priority = false }: {
 export default function Landing() {
   const { hero, questions, preconception, checkup, consultation, options, doctor, learn, faq, contact } = copy;
   const confirmationPath = `${copy.seo.path}/thank-you`;
+  const live = process.env.BIRTHWAVE_LEADS_ENABLED === "true";
+  const tracking = live && process.env.BIRTHWAVE_LEADS_UTM_ENABLED === "true";
   const [heroTitle, heroCity] = hero.title.split(" in ");
   const [location, appointmentNote] = hero.location.split(" · ");
 
@@ -66,7 +68,7 @@ export default function Landing() {
                 <a className="button button-outline" href="#options">{hero.secondary}<Icon name="arrow" size={17} /></a>
               </div>
             </div>
-            <EnquiryForm id="hero-form" title={hero.cta} confirmationPath={confirmationPath} />
+            <EnquiryForm id="hero-form" title={hero.cta} confirmationPath={confirmationPath} live={live} tracking={tracking} />
           </div>
         </section>
 
@@ -266,7 +268,7 @@ export default function Landing() {
                   </div>
                 </div>
               </div>
-              <EnquiryForm id="booking-form" title={contact.cta} confirmationPath={confirmationPath} />
+              <EnquiryForm id="booking-form" title={contact.cta} confirmationPath={confirmationPath} live={live} tracking={tracking} />
             </div>
           </div>
         </section>
