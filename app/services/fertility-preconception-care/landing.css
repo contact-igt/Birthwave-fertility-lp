@@ -96,7 +96,7 @@
 }
 .fertility-page :is(.site-header, .hero-copy, .options) .button:not(.button-outline):hover { background: var(--peach); }
 .fertility-page :is(.site-header, .hero-copy, .options) :focus-visible { outline-color: var(--peach); }
-.hero { position: relative; isolation: isolate; overflow: clip; color: var(--ivory); background: #211510; padding-block: clamp(44px, 6.1vw, 90px); }
+.hero { position: relative; isolation: isolate; color: var(--ivory); background: #211510; padding-block: clamp(44px, 6.1vw, 90px); }
 .hero-silk { position: absolute; inset: 0; z-index: -2; pointer-events: none; background: transparent; }
 .hero-silk img { transform: scaleX(-1); object-position: 50% 52%; }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(33 21 16 / .86), rgb(33 21 16 / .59) 44%, rgb(33 21 16 / .16) 82%, rgb(33 21 16 / .22)), linear-gradient(0deg, rgb(33 21 16 / .57), transparent 39%); pointer-events: none; }
@@ -119,6 +119,29 @@
 .hero .enquiry .form-intro { margin-bottom: 21px; }
 .hero .form-fields, .hero .form-selects { gap: 13px; }
 .hero .consent-field { margin-block: 17px; }
+
+@media (min-width: 1101px) {
+  .hero {
+    --hero-space: clamp(8px, 1.45svh, 16px);
+    display: grid;
+    align-items: center;
+    /* The sticky header shares the first viewport and has a 1px border. */
+    min-block-size: calc(100svh - var(--header-height) - 1px);
+    padding-block: clamp(16px, 3.2svh, 44px);
+  }
+  .hero-grid { gap: clamp(30px, 4.5vw, 74px); }
+  .hero-copy h1 { margin-bottom: calc(var(--hero-space) * 1.35); }
+  .fertility-page .hero-copy h1::before,
+  .hero-copy > p,
+  .hero-copy .hero-subtitle,
+  .hero-copy .hero-location { margin-bottom: var(--hero-space); }
+  .hero-actions { margin-top: calc(var(--hero-space) * 1.4); }
+  .hero .enquiry { padding-block: clamp(20px, 3.1svh, 36px); }
+  .hero .enquiry .form-intro { margin-bottom: calc(var(--hero-space) * 1.25); }
+  .hero .form-fields,
+  .hero .form-selects { gap: var(--hero-space); }
+  .hero .consent-field { margin-block: var(--hero-space); }
+}
 
 .questions-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: clamp(25px, 6vw, 83px); align-items: center; margin-bottom: clamp(29px, 4.2vw, 62px); }
 .questions-intro h2 { max-width: 17ch; text-wrap: initial; }
