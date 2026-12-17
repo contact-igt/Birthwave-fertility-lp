@@ -1,0 +1,18 @@
+node_modules/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.playwright-cli/
+output/
+playwright-report/
+test-results/
+
+# Local environment files and credentials
+.env*
+*.pem
+*.key
+
+# Local design and content references
+/Birthwave Brand Guideline (2) (1) (1).pdf
+/Birthwave-Fertility-Landing-Page-Design.html
+/Birthwave-Fertility-Preconception-Landing-Page-Content.docx
