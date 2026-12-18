@@ -26,8 +26,39 @@
   .footer-main { column-gap: 48px; }
 }
 @media (max-width: 1100px) {
-  .floating-toolbar { position: static; transform: none; justify-content: center; flex-direction: row; gap: 10px; background: var(--foundation); padding: 8px 14px 19px; }
+  html:has(.fertility-page .floating-toolbar) {
+    --contact-bar-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    --contact-bar-clearance: calc(var(--contact-bar-bottom) + 72px);
+    scroll-padding-bottom: var(--contact-bar-clearance);
+  }
+  .floating-toolbar {
+    top: auto;
+    right: auto;
+    bottom: var(--contact-bar-bottom);
+    left: 50%;
+    transform: translateX(-50%);
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 7px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--foundation);
+    box-shadow: 0 8px 28px -12px rgb(48 39 36 / .5);
+  }
+  .floating-toolbar .floating-action { flex-shrink: 0; }
   .floating-action:is(:hover, :focus-visible) { transform: translateY(-2px); }
+
+  /* A focused form control can open the mobile keyboard or native select UI. */
+  .fertility-page:has(.enquiry :is(input, select, textarea):focus) .floating-toolbar {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* Reserve the dock's height after the last footer link, without an in-flow row. */
+  .fertility-page:has(.floating-toolbar) .site-footer {
+    padding-bottom: calc(clamp(20px, 2.3vw, 30px) + var(--contact-bar-clearance));
+  }
 }
 @media (max-width: 1023px) {
   .site-footer { padding: 80px 0 32px; }
