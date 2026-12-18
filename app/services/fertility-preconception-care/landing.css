@@ -178,7 +178,16 @@
 .checkup-details { padding: clamp(16px, 2.35vw, 31px); border: 1px solid var(--panel-border); border-radius: var(--panel-radius); background: var(--ivory); }
 .checkup-details .checks { gap: 0; }
 .checkup-details .checks li { padding: 8px 0; border-top: 1px solid var(--panel-border); align-items: center; }
-.checkup-note { margin-top: 14px; padding: 13px 16px; color: var(--ivory); background: var(--chocolate); border-radius: 12px; }
+.checkup-cta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: clamp(16px, 2.4vw, 32px); padding: clamp(16px, 2vw, 24px); color: var(--ivory); background: var(--chocolate); border-radius: 15px; }
+.checkup-note { min-width: 0; margin: 0; color: inherit; }
+.fertility-page .checkup-cta .button { flex: 0 0 auto; background: var(--ivory); color: var(--chocolate); }
+.fertility-page .checkup-cta .button:hover { background: var(--peach); }
+.fertility-page .checkup-cta .button:focus-visible { outline-color: var(--peach); }
+
+@media (max-width: 760px) {
+  .checkup-cta { flex-direction: column; align-items: stretch; }
+  .checkup-cta .button { align-self: flex-start; max-width: 100%; }
+}
 
 .consultation .split-intro h2 { max-width: 21ch; }
 .consultation .title-accent, .options .title-accent { display: block; }

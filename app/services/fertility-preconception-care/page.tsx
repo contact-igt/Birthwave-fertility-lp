@@ -133,12 +133,14 @@ export default function Landing() {
                     );
                   })}
                 </ul>
-                <ConsultationLink>{checkup.cta}</ConsultationLink>
               </div>
               <div className="checkup-details">
                 <p className="lead-label">{checkup.lead}</p>
                 <Checks items={checkup.items} />
+              </div>
+              <div className="checkup-cta">
                 <p className="checkup-note">{checkup.note}</p>
+                <ConsultationLink>{checkup.cta}</ConsultationLink>
               </div>
             </div>
           </div>
