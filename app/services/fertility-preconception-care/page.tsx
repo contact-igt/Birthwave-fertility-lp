@@ -203,13 +203,15 @@ export default function Landing() {
         <section className="section doctor" id="doctor" aria-labelledby="doctor-title">
           <div className="wrap">
             <div className="doctor-grid">
+              <div className="doctor-heading" data-scroll-reveal>
+                <h2 id="doctor-title">{doctor.title}</h2>
+                <h3><AccentedTitle title={doctor.name} accent="Nandigam" /></h3>
+              </div>
               <figure className="doctor-portrait" data-scroll-reveal>
                 <Photo name="doctor-founder" alt="Portrait of Dr. Santoshi Nandigam" sizes="(max-width: 760px) 950px, 1260px" className="doctor-photo" />
                 <figcaption>{doctor.credentials[0]}</figcaption>
               </figure>
               <div className="doctor-copy" data-scroll-reveal>
-                <h2 id="doctor-title">{doctor.title}</h2>
-                <h3><AccentedTitle title={doctor.name} accent="Nandigam" /></h3>
                 <p className="credential">{doctor.credentials[1]}</p>
                 {doctor.paragraphs.map((paragraph, index) => <p key={paragraph} className={index === 1 ? "doctor-note" : undefined}>{paragraph}</p>)}
                 <div className="actions">
