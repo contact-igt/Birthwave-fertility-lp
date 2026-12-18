@@ -38,16 +38,21 @@ export function Footer() {
           <div>
             <h2>Care &amp; Services</h2>
             <nav aria-label="Care and services">
-              <a href={`${site}/services/pregnancy-antenatal-care`}>Pregnancy Care</a>
-              <a href={`${site}/services/birth-preparation`}>Birth Preparation</a>
+              <a href={`${site}/services/fertility-preconception`}>Fertility &amp; Preconception</a>
+              <a href={`${site}/services/vaginismus`}>Vaginismus &amp; Intimate Wellness</a>
+              <a href={`${site}/services/pregnancy-antenatal-care`}>Pregnancy &amp; Antenatal Care</a>
+              <a href={`${site}/services/birth-preparation`}>Birth Preparation &amp; Childbirth Education</a>
+              <a href={`${site}/services/natural-birth`}>Natural Birth</a>
+              <a href={`${site}/services/caesarean-birth`}>Caesarean Birth</a>
+              <a href={`${site}/services/vbac`}>VBAC — Vaginal Birth After Caesarean</a>
             </nav>
           </div>
           <div>
             <h2>Explore</h2>
             <nav aria-label="Footer navigation">
-              <a href={`${site}/about`}>About The BirthWave</a>
-              <a href={`${site}/contact`}>Contact</a>
-              <a href={privacy}>Privacy Policy</a>
+              <a href={`${site}/about`}>About Us</a>
+              <a href={`${site}/blog`}>Blogs</a>
+              <a href={`${site}/contact#contact-form`}>Contact Us</a>
             </nav>
           </div>
           <div className="footer-contact">

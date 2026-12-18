@@ -6,7 +6,7 @@ export function ScrollReveal() {
   useEffect(() => {
     if (!("IntersectionObserver" in window)) return;
 
-    const targets = document.querySelectorAll(".fertility-page main [data-scroll-reveal]");
+    const targets = document.querySelectorAll(".fertility-page main :is([data-scroll-reveal], .questions-copy .checks li, .videos article)");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {

@@ -44,8 +44,6 @@ export default function Landing() {
   const confirmationPath = `${copy.seo.path}/thank-you`;
   const live = process.env.BIRTHWAVE_LEADS_ENABLED === "true";
   const tracking = live && process.env.BIRTHWAVE_LEADS_UTM_ENABLED === "true";
-  const [heroTitle, heroCity] = hero.title.split(" in ");
-  const [location, appointmentNote] = hero.location.split(" · ");
 
   return (
     <div id="top" className="fertility-page">
@@ -58,10 +56,9 @@ export default function Landing() {
             <div className="hero-copy">
               <p className="hero-location">
                 <Icon name="pin" size={17} />
-                <span><strong>{location}</strong>{` · ${appointmentNote}`}</span>
+                <span><strong>{hero.title}</strong></span>
               </p>
-              <h1 id="hero-title"><AccentedTitle title={heroTitle} accent="Care" />{" "}<span className="hero-city">in {heroCity}</span></h1>
-              <p className="hero-subtitle">{hero.subtitle}</p>
+              <h1 id="hero-title"><AccentedTitle title={hero.subtitle} accent="clarity, not guesswork." /></h1>
               {hero.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
               <div className="hero-actions">
                 <ConsultationLink href="#hero-form">{hero.cta}</ConsultationLink>
@@ -102,12 +99,11 @@ export default function Landing() {
             </div>
             <div className="preparation-cards">
               {preconception.topics.map(({ title, body }, index) => {
-                const illustration = index === 2 ? "movement" : index === 3 ? "mindful" : null;
+                const illustration = ["preconception-health", "preconception-screening", "movement", "mindful"][index];
                 return (
                   <article key={title} className={`prep-topic prep-topic-${index + 1}`} data-scroll-reveal>
-                    {illustration && <Photo name={illustration} alt="" sizes="(max-width: 760px) 92vw, 38vw" className="prep-photo" />}
+                    <Photo name={illustration} alt="" sizes="(max-width: 760px) 92vw, 38vw" className="prep-photo" />
                     <div className="prep-copy">
-                      <span className="card-number" aria-hidden="true">0{index + 1}</span>
                       <h3>{title}</h3><p>{body}</p>
                     </div>
                   </article>
